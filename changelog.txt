@@ -1,5 +1,10 @@
 *** Happy Order Generator Changelog ***
 
+2026-11-30 - version 1.2.1
+* Fix - Generated Stripe orders failed on Stripe 11.x with "Payment method ID is missing from the request." The payment method is now sent in the field Stripe's current checkout reads.
+* Fix - Generated checkouts failed with "Phone is required" on stores that require a phone number. The shipping address now includes the customer's phone.
+* Fix - PHP notice when a generated Stripe order was set to fail.
+
 2026-11-23 - version 1.2.0
 * Tweak - Update FakerPHP to 1.24.1, which fixes PHP 8.4 deprecation notices.
 
