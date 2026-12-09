@@ -85,8 +85,29 @@ class HTTP_Client {
 	}
 
 	/**
+	 * Starts a cart session and returns its Store API nonce.
+	 *
+	 * The Cart-Token and cookies from this response are kept, so the
+	 * requests that follow use the same cart. Batch responses don't send a
+	 * Cart-Token, so without it the cart would depend on the session cookie
+	 * alone, which some hosts don't pass back on loopback requests.
+	 *
+	 * @return string|null The nonce, or null if the response had none.
+	 * @throws \Exception On request failure.
+	 */
+	public function fetch_nonce(): ?string {
+		$response = $this->execute_request( $this->base_url . '/cart', $this->build_request_args( 'GET' ) );
+
+		$this->remember_session( $response );
+
+		$nonce = wp_remote_retrieve_header( $response, 'nonce' );
+
+		return is_string( $nonce ) && '' !== $nonce ? $nonce : null;
+	}
+
+	/**
 	 * Make a GET request to the Store API
-	 * 
+	 *
 	 * @param string $endpoint API endpoint (without base URL)
 	 * @param array $headers Additional headers
 	 * @return array Response data

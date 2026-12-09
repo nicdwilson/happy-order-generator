@@ -67,27 +67,17 @@ class Order_Builder {
 	 * @return false|string
 	 */
 	private function get_nonce(): bool|string {
-		$url  = get_bloginfo( 'url' ) . '/wp-json/wc/store/v1/cart';
-		$args = array(
-			'timeout' => 20
-		);
-
-		if ( $this->skip_ssl ) {
-			add_filter( 'https_ssl_verify', '__return_false' );
-		}
-		$response = wp_safe_remote_get( $url, $args );
-		remove_filter( 'https_ssl_verify', '__return_false' );
-
-		if ( is_wp_error( $response ) ) {
-			Logger::error( 'Error fetching nonce', [ 'error' => $response->get_error_message() ] );
+		try {
+			// Goes through the HTTP client so the cart session it starts is kept.
+			$nonce = $this->http_client->fetch_nonce();
+		} catch ( \Exception $e ) {
+			Logger::error( 'Error fetching nonce', [ 'error' => $e->getMessage() ] );
 			return false;
 		}
 
-		$headers = wp_remote_retrieve_headers( $response );
-		$nonce = isset( $headers['nonce'] ) ? $headers['nonce'] : false;
-
-		if ( ! $nonce ) {
+		if ( null === $nonce ) {
 			Logger::warning( 'No nonce found in response headers' );
+			return false;
 		}
 
 		return $nonce;
