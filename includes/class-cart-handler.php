@@ -209,6 +209,22 @@ class Cart_Handler {
 			];
 		}
 		
-		return $this->http_client->batch( $requests );
+		$response = $this->http_client->batch( $requests );
+
+		// The batch answers 207 whatever happens, so log each add-item that failed.
+		foreach ( (array) ( $response['responses'] ?? [] ) as $index => $sub_response ) {
+			$status = (int) ( $sub_response['status'] ?? 0 );
+
+			if ( $status >= 400 ) {
+				Logger::error( 'Store API refused add-item', [
+					'item'    => $regular_items[ $index ] ?? null,
+					'status'  => $status,
+					'code'    => $sub_response['body']['code'] ?? '',
+					'message' => $sub_response['body']['message'] ?? '',
+				] );
+			}
+		}
+
+		return $response;
 	}
 }
