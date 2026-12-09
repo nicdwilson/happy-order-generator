@@ -1,5 +1,9 @@
 *** Happy Order Generator Changelog ***
 
+2026-12-09 - version 1.2.2
+* Fix - Generated orders failed with "Cart is empty after adding items" on sites where the cart session cookie doesn't come back on the site's requests to its own Store API. The cart now uses the Store API Cart-Token from the first request.
+* Tweak - When the Store API refuses a product while building the cart, the log now shows its reason.
+
 2026-11-30 - version 1.2.1
 * Fix - Generated Stripe orders failed on Stripe 11.x with "Payment method ID is missing from the request." The payment method is now sent in the field Stripe's current checkout reads.
 * Fix - Generated checkouts failed with "Phone is required" on stores that require a phone number. The shipping address now includes the customer's phone.
